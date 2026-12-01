@@ -39,6 +39,9 @@ var (
 	ptrAPI_SteamFriends                                               func() uintptr
 	ptrAPI_ISteamFriends_GetPersonaName                               func(uintptr) string
 	ptrAPI_ISteamFriends_SetRichPresence                              func(uintptr, string, string) bool
+	ptrAPI_ISteamFriends_GetFriendCount                               func(uintptr, int32) int32
+	ptrAPI_ISteamFriends_GetFriendByIndex                             func(uintptr, int32, int32) CSteamID
+	ptrAPI_ISteamFriends_GetFriendPersonaName                         func(uintptr, CSteamID) string
 	ptrAPI_ISteamFriends_ActivateGameOverlayInviteDialogConnectString func(uintptr, string)
 	ptrAPI_ISteamFriends_ActivateGameOverlayToWebPage                 func(uintptr, string, EActivateGameOverlayToWebPageMode)
 
@@ -107,6 +110,9 @@ func registerFunctions(lib uintptr) {
 	purego.RegisterLibFunc(&ptrAPI_SteamFriends, lib, flatAPI_SteamFriends)
 	purego.RegisterLibFunc(&ptrAPI_ISteamFriends_GetPersonaName, lib, flatAPI_ISteamFriends_GetPersonaName)
 	purego.RegisterLibFunc(&ptrAPI_ISteamFriends_SetRichPresence, lib, flatAPI_ISteamFriends_SetRichPresence)
+	purego.RegisterLibFunc(&ptrAPI_ISteamFriends_GetFriendCount, lib, flatAPI_ISteamFriends_GetFriendCount)
+	purego.RegisterLibFunc(&ptrAPI_ISteamFriends_GetFriendByIndex, lib, flatAPI_ISteamFriends_GetFriendByIndex)
+	purego.RegisterLibFunc(&ptrAPI_ISteamFriends_GetFriendPersonaName, lib, flatAPI_ISteamFriends_GetFriendPersonaName)
 	purego.RegisterLibFunc(&ptrAPI_ISteamFriends_ActivateGameOverlayInviteDialogConnectString, lib, flatAPI_ISteamFriends_ActivateGameOverlayInviteDialogConnectString)
 	purego.RegisterLibFunc(&ptrAPI_ISteamFriends_ActivateGameOverlayToWebPage, lib, flatAPI_ISteamFriends_ActivateGameOverlayToWebPage)
 
@@ -303,6 +309,35 @@ func (s steamFriends) GetPersonaName() string {
 
 func (s steamFriends) SetRichPresence(key, value string) bool {
 	return ptrAPI_ISteamFriends_SetRichPresence(uintptr(s), key, value)
+}
+
+func (s steamFriends) GetFriendCount(flags EFriendFlags) int32 {
+	return ptrAPI_ISteamFriends_GetFriendCount(uintptr(s), int32(flags))
+}
+
+func (s steamFriends) GetFriendByIndex(index int32, flags EFriendFlags) CSteamID {
+	return ptrAPI_ISteamFriends_GetFriendByIndex(uintptr(s), index, int32(flags))
+}
+
+func (s steamFriends) GetFriendPersonaName(friend CSteamID) string {
+	return ptrAPI_ISteamFriends_GetFriendPersonaName(uintptr(s), friend)
+}
+
+// Friends returns the Steam IDs of the player's friends: everybody
+// GetFriendCount counts for flags, read one by one. Steam answers from what
+// the Steam client already holds; it asks nobody.
+func Friends(friends ISteamFriends, flags EFriendFlags) []CSteamID {
+	count := friends.GetFriendCount(flags)
+	if count <= 0 {
+		return nil
+	}
+	ids := make([]CSteamID, 0, count)
+	for index := int32(0); index < count; index++ {
+		if id := friends.GetFriendByIndex(index, flags); id != 0 {
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }
 
 func (s steamFriends) ActivateGameOverlayInviteDialogConnectString(connect string) {

@@ -196,9 +196,24 @@ const (
 	ESteamHardwareDefaultConfig_SteamFrame   ESteamHardwareDefaultConfig = 7
 )
 
+// EFriendFlags says which of the player's relationships a friends question
+// counts (ISteamFriends). Added for modwars-workspace issue #994.
+type EFriendFlags int32
+
+// EFriendFlagImmediate: the player's regular friends.
+const EFriendFlagImmediate EFriendFlags = 0x04
+
 type ISteamFriends interface {
 	GetPersonaName() string
 	SetRichPresence(string, string) bool
+	// GetFriendCount is how many friends the player has that fit flags, and
+	// GetFriendByIndex is the Steam ID of one of them (0 for an index out
+	// of range). GetFriendPersonaName is a friend's Steam name. Steam
+	// answers all three from what the Steam client holds. Added for
+	// modwars-workspace issue #994.
+	GetFriendCount(flags EFriendFlags) int32
+	GetFriendByIndex(index int32, flags EFriendFlags) CSteamID
+	GetFriendPersonaName(friend CSteamID) string
 	// ActivateGameOverlayInviteDialogConnectString opens the invite dialog
 	// of the Steam overlay. Each friend the player picks there gets an
 	// invite that carries connect, the same string a Join Game request
@@ -234,6 +249,9 @@ const (
 	flatAPI_SteamFriends                                               = "SteamAPI_SteamFriends_v018"
 	flatAPI_ISteamFriends_GetPersonaName                               = "SteamAPI_ISteamFriends_GetPersonaName"
 	flatAPI_ISteamFriends_SetRichPresence                              = "SteamAPI_ISteamFriends_SetRichPresence"
+	flatAPI_ISteamFriends_GetFriendCount                               = "SteamAPI_ISteamFriends_GetFriendCount"
+	flatAPI_ISteamFriends_GetFriendByIndex                             = "SteamAPI_ISteamFriends_GetFriendByIndex"
+	flatAPI_ISteamFriends_GetFriendPersonaName                         = "SteamAPI_ISteamFriends_GetFriendPersonaName"
 	flatAPI_ISteamFriends_ActivateGameOverlayInviteDialogConnectString = "SteamAPI_ISteamFriends_ActivateGameOverlayInviteDialogConnectString"
 	flatAPI_ISteamFriends_ActivateGameOverlayToWebPage                 = "SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage"
 
