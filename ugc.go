@@ -120,6 +120,10 @@ type ISteamUGC interface {
 	// modwars-workspace issue #914.
 	AddItemKeyValueTag(update UGCUpdateHandle_t, key, value string) bool
 	RemoveItemKeyValueTags(update UGCUpdateHandle_t, key string) bool
+	// SetItemMetadata sets the item's metadata: a text of up to 10000
+	// bytes that queries return with the item. Added for
+	// modwars-workspace issue #1059.
+	SetItemMetadata(update UGCUpdateHandle_t, metadata string) bool
 	// QueryItemsByKeyValue asks for the items of appID that have the
 	// key-value tag, newest first, the first page; the result is a
 	// QueryCompleted, whose details GetQueryDetails reads.
@@ -166,6 +170,7 @@ var (
 	ptrAPI_ISteamUGC_SubmitItemUpdate             func(uintptr, UGCUpdateHandle_t, string) SteamAPICall_t
 	ptrAPI_ISteamUGC_AddItemKeyValueTag           func(uintptr, UGCUpdateHandle_t, string, string) bool
 	ptrAPI_ISteamUGC_RemoveItemKeyValueTags       func(uintptr, UGCUpdateHandle_t, string) bool
+	ptrAPI_ISteamUGC_SetItemMetadata              func(uintptr, UGCUpdateHandle_t, string) bool
 	ptrAPI_ISteamUGC_CreateQueryAllUGCRequestPage func(uintptr, EUGCQuery, EUGCMatchingUGCType, AppId_t, AppId_t, uint32) UGCQueryHandle_t
 	ptrAPI_ISteamUGC_AddRequiredKeyValueTag       func(uintptr, UGCQueryHandle_t, string, string) bool
 	ptrAPI_ISteamUGC_GetItemUpdateProgress        func(uintptr, UGCUpdateHandle_t, *uint64, *uint64) EItemUpdateStatus
@@ -202,6 +207,7 @@ func registerUGC(lib uintptr) {
 	purego.RegisterLibFunc(&ptrAPI_ISteamUGC_SubmitItemUpdate, lib, flatAPI_ISteamUGC_SubmitItemUpdate)
 	purego.RegisterLibFunc(&ptrAPI_ISteamUGC_AddItemKeyValueTag, lib, flatAPI_ISteamUGC_AddItemKeyValueTag)
 	purego.RegisterLibFunc(&ptrAPI_ISteamUGC_RemoveItemKeyValueTags, lib, flatAPI_ISteamUGC_RemoveItemKeyValueTags)
+	purego.RegisterLibFunc(&ptrAPI_ISteamUGC_SetItemMetadata, lib, flatAPI_ISteamUGC_SetItemMetadata)
 	purego.RegisterLibFunc(&ptrAPI_ISteamUGC_CreateQueryAllUGCRequestPage, lib, flatAPI_ISteamUGC_CreateQueryAllUGCRequestPage)
 	purego.RegisterLibFunc(&ptrAPI_ISteamUGC_AddRequiredKeyValueTag, lib, flatAPI_ISteamUGC_AddRequiredKeyValueTag)
 	purego.RegisterLibFunc(&ptrAPI_ISteamUGC_GetItemUpdateProgress, lib, flatAPI_ISteamUGC_GetItemUpdateProgress)
@@ -339,6 +345,10 @@ func (s steamUGC) AddItemKeyValueTag(update UGCUpdateHandle_t, key, value string
 
 func (s steamUGC) RemoveItemKeyValueTags(update UGCUpdateHandle_t, key string) bool {
 	return ptrAPI_ISteamUGC_RemoveItemKeyValueTags(uintptr(s), update, key)
+}
+
+func (s steamUGC) SetItemMetadata(update UGCUpdateHandle_t, metadata string) bool {
+	return ptrAPI_ISteamUGC_SetItemMetadata(uintptr(s), update, metadata)
 }
 
 func (s steamUGC) QueryItemsByKeyValue(appID AppId_t, key, value string) SteamAPICall_t {

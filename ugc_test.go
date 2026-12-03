@@ -332,3 +332,19 @@ func TestSteamUGC_KeyValueTagsAndTheirQuery(t *testing.T) {
 		t.Error("a query Steam did not make")
 	}
 }
+
+// modwars-workspace issue #1059: the item's metadata, a text of up to
+// 10000 bytes that a Web API query returns with the item.
+func TestSteamUGC_SetItemMetadataPassesTheText(t *testing.T) {
+	var got string
+	swap(t, &ptrAPI_ISteamUGC_SetItemMetadata, func(self uintptr, h UGCUpdateHandle_t, metadata string) bool {
+		got = metadata
+		return h == 22
+	})
+	if !ugc.SetItemMetadata(22, `{"v":1}`) || got != `{"v":1}` {
+		t.Errorf("metadata %q", got)
+	}
+	if ugc.SetItemMetadata(23, "") {
+		t.Error("a wrong handle said yes")
+	}
+}
