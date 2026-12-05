@@ -71,6 +71,10 @@ type Callbacks struct {
 	Unsubscribed     []CallResult[SubscribeResult]
 	QueriesCompleted []CallResult[QueryCompleted]
 	EULAStatuses     []CallResult[WorkshopEULAStatus]
+	// AddedDependencies and RemovedDependencies: the results of
+	// AddDependency and RemoveDependency.
+	AddedDependencies   []CallResult[DependencyResult]
+	RemovedDependencies []CallResult[DependencyResult]
 	// FailedCalls are calls of those kinds that Steam says failed, or whose
 	// result could not be read.
 	FailedCalls    []SteamAPICall_t

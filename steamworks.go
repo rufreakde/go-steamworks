@@ -300,6 +300,8 @@ const (
 	flatAPI_ISteamUGC_AddItemKeyValueTag           = "SteamAPI_ISteamUGC_AddItemKeyValueTag"
 	flatAPI_ISteamUGC_RemoveItemKeyValueTags       = "SteamAPI_ISteamUGC_RemoveItemKeyValueTags"
 	flatAPI_ISteamUGC_SetItemMetadata              = "SteamAPI_ISteamUGC_SetItemMetadata"
+	flatAPI_ISteamUGC_AddDependency                = "SteamAPI_ISteamUGC_AddDependency"
+	flatAPI_ISteamUGC_RemoveDependency             = "SteamAPI_ISteamUGC_RemoveDependency"
 	flatAPI_ISteamUGC_CreateQueryAllUGCRequestPage = "SteamAPI_ISteamUGC_CreateQueryAllUGCRequestPage"
 	flatAPI_ISteamUGC_AddRequiredKeyValueTag       = "SteamAPI_ISteamUGC_AddRequiredKeyValueTag"
 	flatAPI_ISteamUGC_GetItemUpdateProgress        = "SteamAPI_ISteamUGC_GetItemUpdateProgress"

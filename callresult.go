@@ -22,6 +22,10 @@ const (
 	submitItemUpdateResultCallbackID = 3404
 	itemInstalledCallbackID          = 3405
 	downloadItemResultCallbackID     = 3406
+	// AddUGCDependencyResult_t and RemoveUGCDependencyResult_t:
+	// k_iSteamUGCCallbacks (3400) + 12 and + 13.
+	addDependencyResultCallbackID    = 3412
+	removeDependencyResultCallbackID = 3413
 	eulaStatusCallbackID             = 3420
 )
 
@@ -124,6 +128,16 @@ func (c *Callbacks) takeCallResult(call SteamAPICall_t, kind int32, size uint32)
 		if v, read = decodeQueryCompleted(buffer, callbackPack); read {
 			c.QueriesCompleted = append(c.QueriesCompleted, CallResult[QueryCompleted]{call, v})
 		}
+	case addDependencyResultCallbackID, removeDependencyResultCallbackID:
+		var v DependencyResult
+		if v, read = decodeDependencyResult(buffer, callbackPack); read {
+			result := CallResult[DependencyResult]{call, v}
+			if kind == addDependencyResultCallbackID {
+				c.AddedDependencies = append(c.AddedDependencies, result)
+			} else {
+				c.RemovedDependencies = append(c.RemovedDependencies, result)
+			}
+		}
 	case eulaStatusCallbackID:
 		var v WorkshopEULAStatus
 		if v, read = decodeEULAStatus(buffer, callbackPack); read {
@@ -139,7 +153,8 @@ func (c *Callbacks) takeCallResult(call SteamAPICall_t, kind int32, size uint32)
 func knownCallResult(kind int32) bool {
 	switch kind {
 	case createItemResultCallbackID, submitItemUpdateResultCallbackID, subscribeResultCallbackID,
-		unsubscribeResultCallbackID, queryCompletedCallbackID, eulaStatusCallbackID:
+		unsubscribeResultCallbackID, queryCompletedCallbackID, eulaStatusCallbackID,
+		addDependencyResultCallbackID, removeDependencyResultCallbackID:
 		return true
 	}
 	return false

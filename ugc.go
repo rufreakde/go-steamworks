@@ -150,6 +150,11 @@ type ISteamUGC interface {
 	// GetQueryDetails reads the details of the items of a completed query
 	// and releases it.
 	GetQueryDetails(query QueryCompleted) []UGCDetails
+	// AddDependency and RemoveDependency: a soft dependency of the item
+	// parent on the item child, which the Workshop page lists. Their results
+	// are DependencyResults. Added for modwars-workspace epic #1090.
+	AddDependency(parent, child PublishedFileId_t) SteamAPICall_t
+	RemoveDependency(parent, child PublishedFileId_t) SteamAPICall_t
 	// GetWorkshopEULAStatus asks whether the player accepted the Workshop's
 	// legal agreement; the result is a WorkshopEULAStatus.
 	GetWorkshopEULAStatus() SteamAPICall_t
@@ -188,6 +193,8 @@ var (
 	ptrAPI_ISteamUGC_GetQueryUGCResult            func(uintptr, UGCQueryHandle_t, uint32, *byte) bool
 	ptrAPI_ISteamUGC_ReleaseQueryUGCRequest       func(uintptr, UGCQueryHandle_t) bool
 	ptrAPI_ISteamUGC_GetWorkshopEULAStatus        func(uintptr) SteamAPICall_t
+	ptrAPI_ISteamUGC_AddDependency                func(uintptr, PublishedFileId_t, PublishedFileId_t) SteamAPICall_t
+	ptrAPI_ISteamUGC_RemoveDependency             func(uintptr, PublishedFileId_t, PublishedFileId_t) SteamAPICall_t
 	ptrAPI_ISteamUGC_ShowWorkshopEULA             func(uintptr) bool
 	ptrAPI_ManualDispatch_GetAPICallResult        func(HSteamPipe, SteamAPICall_t, *byte, int32, int32, *bool) bool
 )
@@ -226,6 +233,8 @@ func registerUGC(lib uintptr) {
 	purego.RegisterLibFunc(&ptrAPI_ISteamUGC_ReleaseQueryUGCRequest, lib, flatAPI_ISteamUGC_ReleaseQueryUGCRequest)
 	purego.RegisterLibFunc(&ptrAPI_ISteamUGC_GetWorkshopEULAStatus, lib, flatAPI_ISteamUGC_GetWorkshopEULAStatus)
 	purego.RegisterLibFunc(&ptrAPI_ISteamUGC_ShowWorkshopEULA, lib, flatAPI_ISteamUGC_ShowWorkshopEULA)
+	purego.RegisterLibFunc(&ptrAPI_ISteamUGC_AddDependency, lib, flatAPI_ISteamUGC_AddDependency)
+	purego.RegisterLibFunc(&ptrAPI_ISteamUGC_RemoveDependency, lib, flatAPI_ISteamUGC_RemoveDependency)
 }
 
 // SteamUGC is the Steam Workshop of the player.
@@ -409,3 +418,11 @@ func (s steamUGC) GetWorkshopEULAStatus() SteamAPICall_t {
 }
 
 func (s steamUGC) ShowWorkshopEULA() bool { return ptrAPI_ISteamUGC_ShowWorkshopEULA(uintptr(s)) }
+
+func (s steamUGC) AddDependency(parent, child PublishedFileId_t) SteamAPICall_t {
+	return ptrAPI_ISteamUGC_AddDependency(uintptr(s), parent, child)
+}
+
+func (s steamUGC) RemoveDependency(parent, child PublishedFileId_t) SteamAPICall_t {
+	return ptrAPI_ISteamUGC_RemoveDependency(uintptr(s), parent, child)
+}

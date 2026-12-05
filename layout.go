@@ -67,6 +67,9 @@ var (
 	// WorkshopEULAStatus_t: m_eResult, m_nAppID, m_unVersion, m_rtAction,
 	// m_bAccepted, m_bNeedsAction.
 	eulaStatusFields = []field{fieldInt32, fieldInt32, fieldInt32, fieldInt32, fieldBool, fieldBool}
+	// AddUGCDependencyResult_t and RemoveUGCDependencyResult_t: m_eResult,
+	// m_nPublishedFileId, m_nChildPublishedFileId.
+	dependencyResultFields = []field{fieldInt32, fieldUint64, fieldUint64}
 	// ItemInstalled_t: m_unAppID, m_nPublishedFileId, m_hLegacyContent,
 	// m_unManifestID.
 	itemInstalledFields = []field{fieldInt32, fieldUint64, fieldUint64, fieldUint64}
@@ -121,6 +124,22 @@ func decodeCreateItemResult(b []byte, pack int) (CreateItemResult, bool) {
 		return CreateItemResult{}, false
 	}
 	return CreateItemResult{EResult(i32(b, l.offsets[0])), PublishedFileId_t(u64(b, l.offsets[1])), flag(b, l.offsets[2])}, true
+}
+
+// DependencyResult is the result of AddDependency and of RemoveDependency:
+// the parent item and its child.
+type DependencyResult struct {
+	Result               EResult
+	PublishedFileID      PublishedFileId_t
+	ChildPublishedFileID PublishedFileId_t
+}
+
+func decodeDependencyResult(b []byte, pack int) (DependencyResult, bool) {
+	l := layoutOf(dependencyResultFields, pack)
+	if !readable(b, l) {
+		return DependencyResult{}, false
+	}
+	return DependencyResult{EResult(i32(b, l.offsets[0])), PublishedFileId_t(u64(b, l.offsets[1])), PublishedFileId_t(u64(b, l.offsets[2]))}, true
 }
 
 // SubmitItemUpdateResult is the result of SubmitItemUpdate.
